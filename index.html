@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Christmas Wishlist</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f4f6fb;
+      margin: 0;
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+      color: #222;
+    }
+
+    .page {
+      max-width: 800px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #555;
+      margin-bottom: 2rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: white;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .card-title {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-url {
+      font-size: 0.8rem;
+      color: #666;
+      word-break: break-all;
+      margin-bottom: 0.75rem;
+    }
+
+    .card a {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      text-decoration: none;
+      color: white;
+      background: linear-gradient(135deg, #e53935, #c62828);
+      text-align: center;
+    }
+
+    .add-section {
+      margin-top: 2rem;
+      padding: 1rem;
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .add-section h2 {
+      margin-top: 0;
+      margin-bottom: 1rem;
+    }
+
+    input, button {
+      font-size: 1rem;
+      padding: 0.5rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      cursor: pointer;
+      background: #c62828;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      margin-left: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Christmas Wishlist</h1>
+    <p class="subtitle">Click any item to open it in a new tab.</p>
+
+    <div id="cards" class="cards"></div>
+
+    <div class="add-section">
+      <h2>Add a new item</h2>
+      <input id="passcode" type="password" placeholder="Passcode" />
+      <input id="newLink" type="url" placeholder="Item URL" style="width:60%" />
+      <button onclick="submitNewItem()">Add</button>
+      <p id="status" style="color:#c62828; margin-top:0.5rem;"></p>
+    </div>
+  </div>
+
+  <script>
+    // Change this to whatever you want the passcode to be.
+    const ADMIN_PASSCODE = "1234";
+
+    // Main wishlist array
+    const wishlistLinks = [
+      "https://a.co/d/942DrKL", 
+      "https://a.co/d/bYKpQw9", 
+      "https://a.co/d/1bylhiW", 
+      "https://a.co/d/6jbCNa0", 
+      "https://a.co/d/hlQ4Knj"
+    ];
+
+    function labelFromUrl(url) {
+      try {
+        const u = new URL(url);
+        const path = u.pathname.split("/").filter(Boolean);
+        if (path.length === 0) return u.hostname;
+
+        const lastPart = path[path.length - 1]
+          .replace(/[-_]+/g, " ")
+          .replace(/\.\w+$/, "");
+
+        return lastPart.charAt(0).toUpperCase() + lastPart.slice(1);
+      } catch {
+        return url;
+      }
+    }
+
+    function renderWishlist() {
+      const container = document.getElementById("cards");
+      container.innerHTML = "";
+
+      wishlistLinks.forEach((link, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <div class="card-title">${labelFromUrl(link)}</div>
+          <div class="card-url">${link}</div>
+          <a href="${link}" target="_blank" rel="noopener noreferrer">View item</a>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function submitNewItem() {
+      const pass = document.getElementById("passcode").value.trim();
+      const link = document.getElementById("newLink").value.trim();
+      const status = document.getElementById("status");
+
+      status.textContent = "";
+
+      if (pass !== ADMIN_PASSCODE) {
+        status.textContent = "Incorrect passcode.";
+        return;
+      }
+
+      if (!link) {
+        status.textContent = "Please enter a URL.";
+        return;
+      }
+
+      try {
+        new URL(link); // Validate URL
+      } catch {
+        status.textContent = "Invalid URL format.";
+        return;
+      }
+
+      wishlistLinks.push(link);
+      renderWishlist();
+
+      document.getElementById("newLink").value = "";
+      status.textContent = "Item added!";
+      status.style.color = "green";
+    }
+
+    // Initial render
+    renderWishlist();
+  </script>
+</body>
+</html>
