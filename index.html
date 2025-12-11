@@ -20,32 +20,47 @@
     }
 
     .page {
-      max-width: 800px;
       width: 100%;
+      max-width: 800px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
     }
 
     h1 {
-      text-align: center;
-      margin-bottom: 0.5rem;
+      margin: 0 0 0.25rem 0;
+      font-size: 2rem;
     }
 
-    .subtitle {
-      text-align: center;
-      color: #555;
-      margin-bottom: 2rem;
+    .grand-total-label {
       font-size: 0.95rem;
+      color: #555;
+    }
+
+    .grand-total-amount {
+      font-weight: 700;
+      font-size: 1.4rem;
+      margin-top: 0.25rem;
+    }
+
+    .note {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: #777;
     }
 
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
       gap: 1rem;
     }
 
     .card {
-      background: white;
-      padding: 1rem;
+      background: #ffffff;
       border-radius: 0.75rem;
+      padding: 1rem;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
       display: flex;
       flex-direction: column;
@@ -57,13 +72,19 @@
       font-size: 1rem;
     }
 
+    .card-price {
+      font-weight: 600;
+      color: #2f7b32;
+      font-size: 0.95rem;
+    }
+
     .card-domain {
       font-size: 0.8rem;
       color: #777;
     }
 
     .card-url {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: #666;
       word-break: break-all;
     }
@@ -87,154 +108,53 @@
       transform: translateY(-1px);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
     }
-
-    .add-section {
-      margin-top: 2rem;
-      padding: 1rem;
-      background: white;
-      border-radius: 0.75rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    }
-
-    .add-section h2 {
-      margin: 0 0 0.75rem 0;
-      font-size: 1.05rem;
-    }
-
-    .add-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 0.5rem;
-    }
-
-    input {
-      font-size: 0.95rem;
-      padding: 0.5rem;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-      min-width: 0;
-    }
-
-    #passcode {
-      width: 7rem;
-    }
-
-    #newLink {
-      flex: 1 1 180px;
-    }
-
-    #newLabel {
-      flex: 1 1 180px;
-    }
-
-    button.add-btn {
-      font-size: 0.95rem;
-      padding: 0.55rem 1.1rem;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      background: #c62828;
-      color: white;
-      white-space: nowrap;
-    }
-
-    #status {
-      font-size: 0.85rem;
-      min-height: 1.2em;
-    }
   </style>
 </head>
 <body>
   <div class="page">
-    <h1>Christmas Wishlist</h1>
-    <p class="subtitle">Click any item to open it in a new tab.</p>
-
-    <div id="cards" class="cards"></div>
-
-    <div class="add-section">
-      <h2>Add a new item</h2>
-      <div class="add-row">
-        <input id="passcode" type="password" placeholder="Passcode" />
-        <input id="newLink" type="url" placeholder="Item URL (Amazon or any site)" />
+    <header>
+      <h1>Christmas Wishlist</h1>
+      <div class="grand-total-label">Grand total</div>
+      <div id="grand-total" class="grand-total-amount">$0.00</div>
+      <div class="note">
+        Prices are approximate as of Dec&nbsp;11,&nbsp;2025 and may change on Amazon.
       </div>
-      <div class="add-row">
-        <input id="newLabel" type="text" placeholder="Optional custom title" />
-        <button class="add-btn" onclick="submitNewItem()">Add</button>
-      </div>
-      <p id="status"></p>
-    </div>
+    </header>
+
+    <main>
+      <div id="cards" class="cards"></div>
+    </main>
   </div>
 
   <script>
-    // Change this to your secret to control who can add items.
-    const ADMIN_PASSCODE = "1234";
-
-    /**
-     * Main wishlist data
-     * - url: the product link
-     * - label: optional custom label; if empty, a label is generated from the URL
-     */
-    const wishlistItems = [
-      { url: "https://a.co/d/942DrKL", label: "" },
-      { url: "https://a.co/d/bYKpQw9", label: "" },
-      { url: "https://a.co/d/1bylhiW", label: "" },
-      { url: "https://a.co/d/6jbCNa0", label: "" },
-      { url: "https://a.co/d/hlQ4Knj", label: "" }
-    ];
-
-    function prettifySlug(slug) {
-      // Remove file extension if any
-      const noExt = slug.replace(/\.\w+$/, "");
-      const words = noExt.split(/[-_+]+/).filter(Boolean);
-      if (!words.length) return slug;
-
-      const maxWords = 12;
-      const sliced = words.slice(0, maxWords);
-
-      return sliced
-        .map(w => {
-          w = decodeURIComponent(w);
-          return w.charAt(0).toUpperCase() + w.slice(1);
-        })
-        .join(" ");
-    }
-
-    function smartLabelFromUrl(url) {
-      try {
-        const u = new URL(url);
-
-        // Amazon-specific handling: take the slug before /dp/ as the product name.
-        if (u.hostname.includes("amazon.")) {
-          const parts = u.pathname.split("/").filter(Boolean);
-
-          const dpIndex = parts.indexOf("dp");
-          if (dpIndex > 0) {
-            const nameSlug = parts[dpIndex - 1];
-            if (nameSlug && nameSlug.toLowerCase() !== "gp") {
-              return prettifySlug(nameSlug);
-            }
-          }
-
-          // Fallback: first path segment as slug, or generic label
-          if (parts.length > 0) {
-            return prettifySlug(parts[0]);
-          }
-          return "Amazon item";
-        }
-
-        // Generic handling for non-Amazon URLs
-        const pathParts = u.pathname.split("/").filter(Boolean);
-        if (pathParts.length === 0) {
-          return u.hostname;
-        }
-        const lastPart = pathParts[pathParts.length - 1];
-        return prettifySlug(lastPart);
-      } catch {
-        // If URL parsing fails, just return the raw URL
-        return url;
+    // Static wishlist data: title, price (USD), and Amazon URL
+    const items = [
+      {
+        title: "Loop Quiet 2 Ear Plugs – Reusable Noise-Reducing Earplugs (24 dB SNR)",
+        price: 20.95,
+        url: "https://www.amazon.com/dp/B0D3V4V1KD?_encoding=UTF8&psc=1&ref=cm_sw_r_cp_ud_dp_DY7XMN737GS14MG1QRSK&social_share=cm_sw_r_cp_ud_dp_DY7XMN737GS14MG1QRSK"
+      },
+      {
+        title: "18.21 Man Made Original Spiced Vanilla 3-in-1 Body Wash, Shampoo & Conditioner (3.4 oz)",
+        price: 12.00,
+        url: "https://www.amazon.com/dp/B0BJL3MSKK?ref=cm_sw_r_cp_ud_dp_1MX6CYHDKWC3D4ND4GFB&social_share=cm_sw_r_cp_ud_dp_1MX6CYHDKWC3D4ND4GFB&th=1"
+      },
+      {
+        title: "UGREEN 2-in-1 USB Bluetooth & Wi-Fi 6 AX900 Adapter with High-Gain Antenna",
+        price: 16.00,
+        url: "https://www.amazon.com/dp/B0DYV4TFVH?ref=cm_sw_r_cso_cp_apin_dp_9JCPWFET79EVFFGJ9JKW&social_share=cm_sw_r_cso_cp_apin_dp_9JCPWFET79EVFFGJ9JKW&titleSource=true"
+      },
+      {
+        title: "Alex Tech 10ft 1/2\" Cord Protector Wire Loom Tubing Sleeve (Black)",
+        price: 9.00,
+        url: "https://www.amazon.com/dp/B07FW3GTXB?ref=cm_sw_r_cso_cp_apin_dp_SD1BW7Q8KY9W89SHEKNR&social_share=cm_sw_r_cso_cp_apin_dp_SD1BW7Q8KY9W89SHEKNR&titleSource=true&th=1"
+      },
+      {
+        title: "Govee Smart Ceiling Light, RGBIC LED 12\" Flush Mount (2400 lm, Alexa-Compatible)",
+        price: 45.00,
+        url: "https://www.amazon.com/dp/B0CRV5F1VB?ref=cm_sw_r_cso_cp_apin_dp_Q6CWY5YB9NKHYBHAVXWR&social_share=cm_sw_r_cso_cp_apin_dp_Q6CWY5YB9NKHYBHAVXWR&titleSource=true"
       }
-    }
+    ];
 
     function getDomain(url) {
       try {
@@ -249,68 +169,31 @@
       const container = document.getElementById("cards");
       container.innerHTML = "";
 
-      wishlistItems.forEach(item => {
-        const title = item.label && item.label.trim()
-          ? item.label.trim()
-          : smartLabelFromUrl(item.url);
+      let total = 0;
 
-        const domain = getDomain(item.url);
+      items.forEach(item => {
+        total += item.price;
 
         const card = document.createElement("div");
         card.className = "card";
 
+        const domain = getDomain(item.url);
+
         card.innerHTML = `
-          <div class="card-title">${title}</div>
+          <div class="card-title">${item.title}</div>
+          <div class="card-price">$${item.price.toFixed(2)}</div>
           <div class="card-domain">${domain}</div>
           <div class="card-url">${item.url}</div>
-          <a href="${item.url}" target="_blank" rel="noopener noreferrer">View item</a>
+          <a href="${item.url}" target="_blank" rel="noopener noreferrer">View on Amazon</a>
         `;
 
         container.appendChild(card);
       });
+
+      const totalEl = document.getElementById("grand-total");
+      totalEl.textContent = `$${total.toFixed(2)}`;
     }
 
-    function submitNewItem() {
-      const pass = document.getElementById("passcode").value.trim();
-      const url = document.getElementById("newLink").value.trim();
-      const label = document.getElementById("newLabel").value.trim();
-      const status = document.getElementById("status");
-
-      status.style.color = "#c62828";
-      status.textContent = "";
-
-      if (pass !== ADMIN_PASSCODE) {
-        status.textContent = "Incorrect passcode.";
-        return;
-      }
-
-      if (!url) {
-        status.textContent = "Please enter a URL.";
-        return;
-      }
-
-      try {
-        // Basic URL validation
-        new URL(url);
-      } catch {
-        status.textContent = "Invalid URL format.";
-        return;
-      }
-
-      wishlistItems.push({
-        url,
-        label
-      });
-
-      renderWishlist();
-
-      document.getElementById("newLink").value = "";
-      document.getElementById("newLabel").value = "";
-      status.style.color = "green";
-      status.textContent = "Item added!";
-    }
-
-    // Initial render
     renderWishlist();
   </script>
 </body>
