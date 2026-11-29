@@ -34,6 +34,23 @@
       font-size: 2rem;
     }
 
+    .grand-total-amount {
+      font-weight: 700;
+      font-size: 1.4rem;
+      margin-top: 0.25rem;
+    }
+
+    .price-note {
+      margin: 0.25rem 0 0;
+      font-size: 0.85rem;
+      color: #555;
+    }
+
+    .card-price {
+      font-weight: 600;
+      color: #2f7b32;
+    }
+
     .cards {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -60,7 +77,7 @@
       color: #777;
     }
 
-    .card a {
+    .card > a {
       margin-top: 0.4rem;
       align-self: flex-start;
       display: inline-block;
@@ -75,7 +92,7 @@
       transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
 
-    .card a:hover {
+    .card > a:hover {
       transform: translateY(-1px);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
     }
@@ -85,27 +102,34 @@
   <div class="page">
     <header>
       <h1>Christmas Wishlist</h1>
+      <div class="grand-total-amount">Grand total $143.45</div>
+      <p class="price-note">U.S. prices checked November 28, 2026, before tax and shipping.</p>
     </header>
 
     <main>
       <div class="cards">
         <article class="card">
           <div class="card-title">18.21 Man Made 3-in-1 Body Wash, Shampoo &amp; Conditioner</div>
+          <div class="card-price">$21.00</div>
+          <p class="price-note">Sale price from <a href="https://1821manmade.com/products/18-21-man-made-wash-spiced-vanilla?variant=22473743728758">18.21 Man Made</a> for Spiced Vanilla, 18 oz. Amazon price unverified.</p>
           <div class="card-domain">amazon.com</div>
           <a href="https://www.amazon.com/18-21-Man-Made-Shampoo-Conditioner/dp/B07NT4KX9Y/141-9828696-3660133?pd_rd_w=KzEWU&amp;content-id=amzn1.sym.0cb10f30-7cd4-4985-9826-58b2c1174c19&amp;pf_rd_p=0cb10f30-7cd4-4985-9826-58b2c1174c19&amp;pf_rd_r=BVNE79NEWQWWB3N0V0NZ&amp;pd_rd_wg=fdjVR&amp;pd_rd_r=8789daa7-0566-42b1-bcbc-7e7fd028d7fe&amp;pd_rd_i=B07NT4KX9Y&amp;th=1" target="_blank" rel="noopener noreferrer">View on Amazon</a>
         </article>
         <article class="card">
           <div class="card-title">Sea to Summit Lightweight Dry Bag (13 L)</div>
+          <div class="card-price">$28.95</div>
           <div class="card-domain">rei.com</div>
           <a href="https://www.rei.com/product/220552/sea-to-summit-lightweight-dry-bag-13-l" target="_blank" rel="noopener noreferrer">View on REI</a>
         </article>
         <article class="card">
           <div class="card-title">Matador Pocket Blanket (Slate Blue)</div>
+          <div class="card-price">$24.50</div>
           <div class="card-domain">matadorequipment.com</div>
           <a href="https://www.matadorequipment.com/products/pocket-blanket-slate-blue" target="_blank" rel="noopener noreferrer">View on Matador</a>
         </article>
         <article class="card">
           <div class="card-title">Topo Designs Rover Pack Classic (Forest)</div>
+          <div class="card-price">$69.00</div>
           <div class="card-domain">topodesigns.com</div>
           <a href="https://topodesigns.com/products/rover-pack-classic-forest" target="_blank" rel="noopener noreferrer">View on Topo Designs</a>
         </article>
